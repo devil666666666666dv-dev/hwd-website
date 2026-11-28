@@ -1,0 +1,3 @@
+document.querySelector('#year').textContent=new Date().getFullYear();
+const menu=document.querySelector('.menu-toggle');menu.addEventListener('click',()=>{const open=document.querySelector('.nav').classList.toggle('open');menu.setAttribute('aria-expanded',open)});document.querySelectorAll('.nav a').forEach(a=>a.addEventListener('click',()=>{document.querySelector('.nav').classList.remove('open');menu.setAttribute('aria-expanded','false')}));
+document.querySelector('#inquiry').addEventListener('submit',e=>{e.preventDefault();const d=new FormData(e.currentTarget);const msg=`HWD 裝修查詢\n稱呼：${d.get('name')}\n單位位置／屋苑：${d.get('estate')}\n裝修需要：${d.get('details')}`;window.open('https://wa.me/85291224192?text='+encodeURIComponent(msg),'_blank','noopener,noreferrer');});
