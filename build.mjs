@@ -6,6 +6,10 @@ import {fileURLToPath} from 'node:url';
 const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'.');
 const read=p=>JSON.parse(fs.readFileSync(path.join(root,p),'utf8'));
 const escapeHtml=v=>String(v).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'",'&#39;');
+export function editorTextFields(text,labels){
+ const names=[...new Set([...Object.keys(labels),...Object.keys(text)])].filter(name=>Object.hasOwn(text,name));
+ return names.map(name=>({name,label:labels[name]||name,widget:text[name].includes('\n')||text[name].length>45?'text':'string'}));
+}
 export function renderWebsite(template,content){
  let html=template;
  for(const [key,value]of Object.entries(content.text)){
@@ -27,7 +31,7 @@ export function build(){
  const repo=process.env.GITHUB_REPOSITORY||deployment.githubRepository||null;
  if(repo&&!/^[\w.-]+\/[\w.-]+$/.test(repo))throw Error('Invalid GitHub repository');
  const imageLabels={logo:'公司 Logo',hero:'首頁大圖',project1:'設計展示 01：客廳',project2:'設計展示 02：睡房',project3:'設計展示 03：廚房',project4:'設計展示 04：浴室'};
- const config={backend:{name:'github',repo,branch:'main',auth_scope:'public_repo',commit_messages:{update:'更新 HWD 網站內容',uploadMedia:'上載 HWD 圖片',deleteMedia:'刪除未使用圖片'}},locale:'zh_Hant',media_folder:'uploads',public_folder:'/uploads',logo_url:'/assets/hwd-logo.png',display_url:'/',show_preview_links:false,collections:[{name:'website',label:'網站內容',editor:{preview:false},files:[{name:'site',label:'HWD 公司網站',file:'site.json',format:'json',fields:[{name:'text',label:'文字內容',widget:'object',fields:Object.entries(content.text).map(([name,value])=>({name,label:labels[name]||name,widget:value.includes('\n')||value.length>45?'text':'string'}))},{name:'images',label:'圖片管理',widget:'object',fields:Object.keys(content.images).map(name=>({name,label:imageLabels[name]||name,widget:'image',allow_multiple:false,choose_url:false,media_library:{config:{max_file_size:5242880}}}))}]}]}]};
+ const config={backend:{name:'github',repo,branch:'main',auth_scope:'public_repo',commit_messages:{update:'更新 HWD 網站內容',uploadMedia:'上載 HWD 圖片',deleteMedia:'刪除未使用圖片'}},locale:'zh_Hant',media_folder:'uploads',public_folder:'/uploads',logo_url:'/assets/hwd-logo.png',display_url:'/',show_preview_links:false,collections:[{name:'website',label:'網站內容',editor:{preview:false},files:[{name:'site',label:'HWD 公司網站',file:'site.json',format:'json',fields:[{name:'text',label:'文字內容',widget:'object',fields:editorTextFields(content.text,labels)},{name:'images',label:'圖片管理',widget:'object',fields:Object.keys(content.images).map(name=>({name,label:imageLabels[name]||name,widget:'image',allow_multiple:false,choose_url:false,media_library:{config:{max_file_size:5242880}}}))}]}]}]};
  config.backend.base_url='https://hwd-website.netlify.app';
  config.backend.auth_endpoint='.netlify/functions/cms-auth';
  const functions=path.join(root,'netlify/functions');
