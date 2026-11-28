@@ -28,6 +28,11 @@ export function build(){
  if(repo&&!/^[\w.-]+\/[\w.-]+$/.test(repo))throw Error('Invalid GitHub repository');
  const imageLabels={logo:'公司 Logo',hero:'首頁大圖',project1:'設計展示 01：客廳',project2:'設計展示 02：睡房',project3:'設計展示 03：廚房',project4:'設計展示 04：浴室'};
  const config={backend:{name:'github',repo,branch:'main',auth_scope:'public_repo',commit_messages:{update:'更新 HWD 網站內容',uploadMedia:'上載 HWD 圖片',deleteMedia:'刪除未使用圖片'}},locale:'zh_Hant',media_folder:'uploads',public_folder:'/uploads',logo_url:'/assets/hwd-logo.png',display_url:'/',show_preview_links:false,collections:[{name:'website',label:'網站內容',editor:{preview:false},files:[{name:'site',label:'HWD 公司網站',file:'site.json',format:'json',fields:[{name:'text',label:'文字內容',widget:'object',fields:Object.entries(content.text).map(([name,value])=>({name,label:labels[name]||name,widget:value.includes('\n')||value.length>45?'text':'string'}))},{name:'images',label:'圖片管理',widget:'object',fields:Object.keys(content.images).map(name=>({name,label:imageLabels[name]||name,widget:'image',allow_multiple:false,choose_url:false,media_library:{config:{max_file_size:5242880}}}))}]}]}]};
+ config.backend.base_url='https://hwd-website.netlify.app';
+ config.backend.auth_endpoint='.netlify/functions/cms-auth';
+ const functions=path.join(root,'netlify/functions');
+ fs.mkdirSync(functions,{recursive:true});
+ fs.copyFileSync(path.join(root,'cms-auth.mjs'),path.join(functions,'cms-auth.mjs'));
  const dist=path.join(root,'dist');
  fs.mkdirSync(dist,{recursive:true});fs.mkdirSync(path.join(dist,'assets'),{recursive:true});fs.mkdirSync(path.join(dist,'admin/vendor'),{recursive:true});
  for(const name of ['hwd-logo.png','living.jpg','bedroom.jpg','kitchen.jpg','bathroom.jpg'])fs.copyFileSync(path.join(root,name),path.join(dist,'assets',name));

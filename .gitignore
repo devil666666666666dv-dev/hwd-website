@@ -1,5 +1,6 @@
 dist/
 node_modules/
+netlify/functions/
 .netlify/
 .env
 .env.*
